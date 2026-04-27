@@ -32,22 +32,24 @@ const nextConfig = {
             value: "camera=(), microphone=(), geolocation=()",
           },
           // Content-Security-Policy:
-          // - default-src 'self'               — no external resources by default
-          // - script-src 'self'                — only same-origin scripts (Next.js bundles)
-          // - style-src 'self' 'unsafe-inline' — Tailwind + Shiki inject inline styles
-          // - img-src 'self' data: https:      — allow HTTPS images and data URIs for covers
-          // - font-src 'self'                  — local fonts only
-          // - connect-src 'self'               — no external XHR/fetch
-          // - frame-ancestors 'none'           — belt-and-suspenders with X-Frame-Options
+          // - default-src 'self'                             — no external resources by default
+          // - script-src 'self' 'unsafe-inline' giscus.app  — Next.js inline scripts + giscus loader
+          // - style-src 'self' 'unsafe-inline'               — Tailwind + Shiki inject inline styles
+          // - img-src 'self' data: https:                    — allow HTTPS images and data URIs for covers
+          // - font-src 'self'                                — local fonts only
+          // - connect-src 'self'                             — no external XHR/fetch
+          // - frame-src giscus.app                          — allow giscus comment iframe
+          // - frame-ancestors 'none'                         — belt-and-suspenders with X-Frame-Options
           {
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
-              "script-src 'self'",
+              "script-src 'self' 'unsafe-inline' https://giscus.app",
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: https:",
               "font-src 'self'",
               "connect-src 'self'",
+              "frame-src https://giscus.app",
               "frame-ancestors 'none'",
             ].join("; "),
           },

@@ -3,6 +3,9 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getAllPostSlugs, getPostBySlug } from "@/lib/posts";
 import { compileMdx } from "@/lib/mdx";
+import { LikeButton } from "@/components/post/LikeButton";
+import { ShareButton } from "@/components/post/ShareButton";
+import { GiscusComments } from "@/components/post/GiscusComments";
 
 interface Props {
   params: { slug: string };
@@ -83,9 +86,20 @@ export default async function PostPage({ params }: Props) {
             ))}
           </div>
         </div>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <LikeButton slug={params.slug} />
+          <ShareButton slug={params.slug} title={post.title} />
+        </div>
       </header>
 
       <article className="prose prose-gray max-w-none">{content}</article>
+
+      <footer className="mt-10 flex flex-wrap items-center gap-3 border-t border-gray-200 pt-8 dark:border-gray-700">
+        <LikeButton slug={params.slug} />
+        <ShareButton slug={params.slug} title={post.title} />
+      </footer>
+
+      <GiscusComments />
     </main>
   );
 }

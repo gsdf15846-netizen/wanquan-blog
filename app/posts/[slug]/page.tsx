@@ -6,6 +6,7 @@ import { compileMdx } from "@/lib/mdx";
 import { LikeButton } from "@/components/post/LikeButton";
 import { ShareButton } from "@/components/post/ShareButton";
 import { GiscusComments } from "@/components/post/GiscusComments";
+import { ViewCounter } from "@/components/post/ViewCounter";
 
 interface Props {
   params: { slug: string };
@@ -74,6 +75,7 @@ export default async function PostPage({ params }: Props) {
           <time dateTime={post.date}>{dateStr}</time>
           <span aria-hidden>·</span>
           <span>约 {post.readingTime} 分钟阅读</span>
+          <ViewCounter slug={params.slug} />
           <span aria-hidden>·</span>
           <div className="flex flex-wrap gap-2">
             {post.tags.map((tag) => (

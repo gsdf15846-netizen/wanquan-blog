@@ -8,35 +8,61 @@ interface Props {
 
 export function LikeButton({ slug }: Props) {
   const [liked, setLiked] = useState(false);
-  const [count, setCount] = useState(0);
+  const [count, setCount] = useState<number | null>(null);
+  const [loading, setLoading] = useState(false);
 
   const likedKey = `like-${slug}`;
-  const countKey = `like-count-${slug}`;
 
   useEffect(() => {
     setLiked(localStorage.getItem(likedKey) === "1");
-    setCount(Number(localStorage.getItem(countKey) || "0"));
-  }, [likedKey, countKey]);
+    fetch(`/api/likes/${slug}`)
+      .then((r) => r.json())
+      .then((data) => setCount(data.count))
+      .catch(() => setCount(0));
+  }, [slug, likedKey]);
 
-  const handleLike = () => {
+  const handleLike = async () => {
+    if (loading) return;
+    setLoading(true);
+
+    const action = liked ? "unlike" : "like";
+    const prevLiked = liked;
+    const prevCount = count;
+    const nextCount = liked ? Math.max(0, (count ?? 0) - 1) : (count ?? 0) + 1;
+
+    setLiked(!liked);
+    setCount(nextCount);
     if (liked) {
-      const next = Math.max(0, count - 1);
-      setLiked(false);
-      setCount(next);
       localStorage.removeItem(likedKey);
-      localStorage.setItem(countKey, String(next));
     } else {
-      const next = count + 1;
-      setLiked(true);
-      setCount(next);
       localStorage.setItem(likedKey, "1");
-      localStorage.setItem(countKey, String(next));
+    }
+
+    try {
+      const res = await fetch(`/api/likes/${slug}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
+      });
+      const data = await res.json();
+      setCount(data.count);
+    } catch {
+      setLiked(prevLiked);
+      setCount(prevCount);
+      if (prevLiked) {
+        localStorage.setItem(likedKey, "1");
+      } else {
+        localStorage.removeItem(likedKey);
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <button
       onClick={handleLike}
+      disabled={loading}
       aria-label={liked ? "取消点赞" : "点赞"}
       className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-all ${
         liked
@@ -45,7 +71,7 @@ export function LikeButton({ slug }: Props) {
       }`}
     >
       <HeartIcon filled={liked} />
-      <span>{count > 0 ? count : "点赞"}</span>
+      <span>{count !== null && count > 0 ? count : "点赞"}</span>
     </button>
   );
 }
